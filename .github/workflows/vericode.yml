@@ -1,0 +1,52 @@
+# VeriCode Review 的 CI 接入示例。
+# 复制到你的项目仓库后，PR 里涉及 Python 改动会自动审查。
+# 把下面的 `scripts tests` 改成你自己的源码目录（如 `src`）。
+name: VeriCode Review
+
+on:
+  pull_request:
+    paths:
+      - "**/*.py"
+
+permissions:
+  contents: read
+  security-events: write   # 上传 SARIF 到 Security 页需要
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 需要 base 分支才能算 diff
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 先装项目依赖，脚本才能区分「幻觉模块」和「只是没装」
+      - name: 安装项目依赖
+        run: |
+          if [ -f requirements.txt ]; then pip install -q -r requirements.txt; fi
+
+      # 只查本次 PR 改动的行，只拦致命问题（H002/H003/H006–H009）。
+      - name: VeriCode 幻觉检测（只看改动行）
+        run: |
+          python scripts/hallucination_check.py scripts tests \
+            --diff "origin/${{ github.base_ref }}" --fail-on fatal
+
+      - name: VeriCode 静态扫描
+        run: |
+          pip install -q ruff bandit mypy
+          python scripts/static_scan.py scripts --no-fail
+
+      # 结果进 GitHub Security → Code scanning，PR 里会直接标在代码行上
+      - name: 生成 SARIF
+        if: always()
+        run: python scripts/hallucination_check.py scripts tests --sarif --fail-on none > vericode.sarif
+
+      - name: 上传 SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: vericode.sarif

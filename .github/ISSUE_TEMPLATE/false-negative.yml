@@ -1,0 +1,31 @@
+name: 漏报 / False negative
+description: AI 代码里的幻觉没被查出来
+title: "[漏报] "
+labels: ["false-negative"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        有些问题脚本确实查不了（方法被版本移除、参数签名错误、注释与代码不一致），
+        这类属于已知边界。请先确认不是下面这些情况，再提 issue。
+  - type: checkboxes
+    id: known
+    attributes:
+      label: 先确认
+      options:
+        - label: 不是「方法级 API 被移除」（如 DataFrame.append），这类脚本不支持
+        - label: 不是「参数名 / 参数个数写错」，这类需要类型存根
+        - label: 不是「注释与代码不一致」，这类需要 LLM 判断
+  - type: textarea
+    id: snippet
+    attributes:
+      label: 代码片段
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望报出什么
+    validations:
+      required: true

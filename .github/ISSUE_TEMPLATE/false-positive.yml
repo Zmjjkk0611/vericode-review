@@ -1,0 +1,48 @@
+name: 误报 / False positive
+description: VeriCode 报了不该报的问题（最重要的一类反馈）
+title: "[误报] "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        误报比漏报更影响可用性，感谢你花时间报告。
+        请尽量给出**最小可复现代码**，我会加进测试用例。
+  - type: textarea
+    id: snippet
+    attributes:
+      label: 被审查的代码
+      description: 能复现误报的最小片段（去掉业务逻辑）
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: VeriCode 的输出
+      description: 完整贴出命令与输出
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python 版本
+      placeholder: "3.12.4"
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 依赖情况
+      description: 相关库是否安装？版本多少？（脚本区分不了「不存在」和「没装」）
+      placeholder: |
+        pip freeze | grep requests
+        requests==2.32.3
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望的结果
+      description: 为什么你认为这不是幻觉？
+    validations:
+      required: true

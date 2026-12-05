@@ -1,0 +1,15 @@
+# pre-commit 钩子：在 commit 前拦住幻觉 import。
+# 用法（.pre-commit-config.yaml）：
+#   repos:
+#     - repo: https://github.com/Zmjjkk0611/vericode-review
+#       rev: v0.6.0
+#       hooks:
+#         - id: vericode-review
+- id: vericode-review
+  name: VeriCode — AI 代码幻觉检测
+  description: 检查不存在的模块、from-import 符号、属性访问，以及已从标准库移除的模块
+  entry: scripts/hallucination_check.py
+  language: script
+  types: [python]
+  args: ["--fail-on", "fatal"]
+  require_serial: true
